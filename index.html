@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Caçador IA V3.1 — Comédia Sem Palavras</title>
+<title>Caçador IA V3.2 — Caçador IA</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#080d1c;color:#fff}
@@ -46,39 +46,59 @@ footer{text-align:center;color:#68748c;padding:25px 10px 40px;font-size:12px}
 </head>
 <body>
 <header>
-<h1>🎯 Caçador IA V3.1</h1>
-<p>Caçador IA + Estúdio Comédia Sem Palavras</p>
+<h1>🎯 Caçador IA V3.2</h1>
+<p>Jogos, análise automática, acompanhamento e Estúdio Comédia Sem Palavras</p>
 </header>
 <div class="container">
 <div id="firebaseStatus" class="status">☁️ A verificar Firebase...</div>
 <div class="menu">
-<button onclick="mostrarAba('pesquisa')">🔎 Pesquisar jogos</button>
+<button onclick="mostrarAba('pesquisa')">🔎 Pesquisar</button>
+<button onclick="mostrarAba('todos')">📅 Todos os jogos</button>
+<button onclick="mostrarAba('aoVivo')">🔴 Ao vivo</button>
 <button onclick="mostrarAba('palpites')">🔮 Palpites</button>
 <button onclick="mostrarAba('historico')">📋 Histórico</button>
-<button onclick="mostrarAba('comedia')">🎬 Estúdio de Comédia</button>
+<button onclick="mostrarAba('comedia')">🎬 Comédia</button>
 </div>
 
 <section id="pesquisa" class="section active">
 <div class="card">
 <h2>🔎 Pesquisar jogo</h2>
-<input id="gameInput" placeholder="Ex.: Áustria vs Israel">
+<input id="gameInput" placeholder="Ex.: Arsenal ou Arsenal vs Chelsea">
 <button onclick="procurarJogo()">🔭 Procurar jogo</button>
 <div id="searchMessage"></div>
+<p class="small">Dica: pesquisa pelo nome de uma equipa ou pelo confronto. Se a pesquisa direta não encontrar, usa Todos os jogos e escolhe a data.</p>
 </div>
 <div id="gameCard" class="card hidden">
 <h2>⚽ Jogo encontrado</h2><div id="gameInfo"></div><hr>
-<h2>🧠 Leitura do Caçador</h2><div id="analysis"></div><hr>
+<h2>🧠 Leitura automática do Caçador</h2><div id="analysis"></div><hr>
 <h2>🔮 Guardar palpite</h2>
 <label>Tipo de palpite</label>
 <select id="predictionType" onchange="atualizarOpcoesPalpite()">
 <option value="1X2">Resultado — Casa/Empate/Fora</option>
 <option value="OVER15">Mais de 1.5 gols</option><option value="OVER25">Mais de 2.5 gols</option>
-<option value="UNDER35">Menos de 3.5 gols</option><option value="BTTS">Ambas marcam</option>
+<option value="UNDER35">Menos de 3.5 gols</option><option value="BTTS">Ambas marcam</option><option value="DOUBLE1X">Dupla chance 1X</option><option value="DOUBLEX2">Dupla chance X2</option><option value="HANDICAP_HOME">Handicap casa -1</option><option value="HANDICAP_AWAY">Handicap fora -1</option>
 </select>
 <label>Palpite</label><select id="predictionValue"></select>
 <button class="green" onclick="guardarPalpite()">💾 Guardar palpite</button><div id="saveMessage"></div>
 </div>
 </section>
+
+
+<section id="todos" class="section"><div class="card">
+<h2>📅 Todos os jogos</h2>
+<label>Escolher data (hora de Moçambique)</label><input id="matchDate" type="date">
+<button class="green" onclick="carregarTodosJogos()">⚽ Mostrar jogos desta data</button>
+<div id="allGamesMessage" class="message">Escolhe uma data e carrega no botão para consultar os jogos disponíveis.</div>
+<div id="allGamesList"></div>
+<p class="small">A lista depende dos jogos publicados pela fonte de dados. Não significa que contenha todas as ligas ou partidas do mundo.</p>
+</div></section>
+<section id="aoVivo" class="section"><div class="card">
+<h2>🔴 Jogos ao vivo</h2>
+<div class="message">A procurar jogos em andamento na lista de hoje. A fonte gratuita pode não fornecer atualização minuto a minuto.</div>
+<button class="green" onclick="carregarAoVivo()">🔄 Atualizar jogos ao vivo</button>
+<div id="liveMessage"></div><div id="liveGamesList"></div>
+<p class="small">Sem um fornecedor de livescore em tempo real, o site não inventa minutos, cantos, cartões ou remates. Esses dados só aparecem quando a API os disponibilizar.</p>
+</div></section>
 
 <section id="palpites" class="section"><div class="card">
 <h2>🔮 Meus palpites</h2><button class="secondary" onclick="carregarPalpites()">🔄 Atualizar palpites</button>
@@ -120,7 +140,7 @@ footer{text-align:center;color:#68748c;padding:25px 10px 40px;font-size:12px}
 </div>
 </section>
 </div>
-<footer>Caçador IA V3.1 · Comédia Sem Palavras<br>O estúdio prepara roteiro e prompts. Para gerar vídeos reais, é necessário ligar um serviço externo de vídeo.</footer>
+<footer>Caçador IA V3.2 · Dados de jogos via TheSportsDB · Comédia Sem Palavras<br>O estúdio prepara roteiro e prompts. Para gerar vídeos reais, é necessário ligar um serviço externo de vídeo.</footer>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -138,71 +158,84 @@ const firebaseConfig={
 };
 let db=null,jogoAtual=null;
 const API="https://www.thesportsdb.com/api/v1/json/123";
+let ultimoDia=[];
 const firebasePronto=Object.values(firebaseConfig).every(v=>v&&!v.startsWith("COLOQUE_AQUI"));
 if(firebasePronto){
  try{
-  const app=initializeApp(firebaseConfig);
-  db=getFirestore(app);
+  const app=initializeApp(firebaseConfig); db=getFirestore(app);
   await signInAnonymously(getAuth(app));
   document.getElementById("firebaseStatus").textContent="☁️ Firebase conectado";
   document.getElementById("firebaseStatus").classList.add("ok");
- }catch(e){
-  console.error(e);
-  document.getElementById("firebaseStatus").textContent="❌ Firebase: erro de ligação — verifica a configuração e a autenticação anónima.";
- }
-}else{
- document.getElementById("firebaseStatus").textContent="⚠️ Firebase: falta colocar a configuração Web verdadeira.";
-}
+ }catch(e){console.error(e);document.getElementById("firebaseStatus").textContent="❌ Firebase: erro de ligação — verifica a configuração e a autenticação anónima.";}
+}else{document.getElementById("firebaseStatus").textContent="⚠️ Firebase: falta colocar a configuração Web verdadeira. Pesquisa de jogos funciona sem Firebase.";}
+function dataLocalISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+const campoData=document.getElementById("matchDate"); if(campoData)campoData.value=dataLocalISO();
 window.mostrarAba=function(nome){
  document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
  document.getElementById(nome).classList.add("active");
- if(nome==="palpites")carregarPalpites();
- if(nome==="historico")carregarHistorico();
+ if(nome==="palpites")carregarPalpites(); if(nome==="historico")carregarHistorico();
+ if(nome==="todos")carregarTodosJogos(); if(nome==="aoVivo")carregarAoVivo();
  window.scrollTo({top:0,behavior:"smooth"});
 };
-function esc(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
+function norm(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();}
+async function pedirJSON(url){const r=await fetch(url);if(!r.ok)throw new Error(`Fonte de jogos respondeu ${r.status}`);return await r.json();}
+function nomeJogo(j){return j.strEvent||`${j.strHomeTeam||"Equipa casa"} vs ${j.strAwayTeam||"Equipa fora"}`;}
+function dataHora(j){return j.strTimestamp?new Date(Number(j.strTimestamp)*1000).toLocaleString("pt-MZ"):j.dateEvent||"Hora não fornecida";}
+function jogoHTML(j){
+ const estado=j.strStatus||"Por iniciar";const placar=(j.intHomeScore!==null&&j.intHomeScore!==undefined&&j.intAwayScore!==null&&j.intAwayScore!==undefined)?`${j.intHomeScore} - ${j.intAwayScore}`:"—";
+ return `<div class="game"><b>⚽ ${esc(nomeJogo(j))}</b><p>${esc(j.strLeague||"Competição não informada")}</p><p>📅 ${esc(dataHora(j))}</p><p>Estado: <b>${esc(estado)}</b> · Placar: <b>${esc(placar)}</b></p><button onclick="selecionarEvento('${esc(String(j.idEvent||""))}')">🧠 Analisar este jogo</button></div>`;
 }
-function norm(v){
- return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-}
+window.selecionarEvento=function(id){const j=ultimoDia.find(x=>String(x.idEvent)===String(id));if(j){jogoAtual=j;mostrarJogo(j);mostrarAba("pesquisa");document.getElementById("searchMessage").innerHTML='<div class="message oktext">Jogo selecionado na lista.</div>';}};
+async function jogosDoDia(dia){const data=await pedirJSON(`${API}/eventsday.php?d=${encodeURIComponent(dia)}&s=Soccer`);return data.events||[];}
+window.carregarTodosJogos=async function(){
+ const dia=document.getElementById("matchDate").value||dataLocalISO(),msg=document.getElementById("allGamesMessage"),list=document.getElementById("allGamesList");
+ msg.textContent="A carregar jogos...";list.innerHTML="";
+ try{ultimoDia=await jogosDoDia(dia);ultimoDia.sort((a,b)=>String(a.strTime||"").localeCompare(String(b.strTime||"")));
+  msg.innerHTML=`<span class="oktext">${ultimoDia.length} jogo(s) encontrados para ${esc(dia)}.</span>`;
+  list.innerHTML=ultimoDia.length?ultimoDia.map(jogoHTML).join(""):'<div class="message">A fonte não devolveu jogos para esta data. Experimenta outra data.</div>';
+ }catch(e){msg.innerHTML=`<span class="badtext">Não foi possível carregar: ${esc(e.message)}. Verifica a internet e tenta novamente.</span>`;}
+};
+function estaAoVivo(j){const s=norm(j.strStatus||"");return /(live|in progress|1st half|2nd half|half time|first half|second half|extra time|penalty|\b[0-9]{1,2}\s*min)/.test(s);}
+window.carregarAoVivo=async function(){
+ const msg=document.getElementById("liveMessage"),list=document.getElementById("liveGamesList");msg.textContent="A consultar jogos de hoje...";list.innerHTML="";
+ try{const dia=dataLocalISO();const eventos=await jogosDoDia(dia);ultimoDia=eventos;const live=eventos.filter(estaAoVivo);
+  msg.innerHTML=`<span class="oktext">Consulta concluída · ${live.length} jogo(s) identificados como possivelmente ao vivo.</span>`;
+  list.innerHTML=live.length?live.map(jogoHTML).join(""):'<div class="message">Nenhum jogo foi identificado como ao vivo pela fonte gratuita neste momento. Isso não confirma que não existam jogos em direto.</div>';
+ }catch(e){msg.innerHTML=`<span class="badtext">Erro ao consultar jogos: ${esc(e.message)}</span>`;}
+};
 window.procurarJogo=async function(){
- const termo=document.getElementById("gameInput").value.trim();
- const msg=document.getElementById("searchMessage");
- if(!termo){msg.innerHTML='<div class="message badtext">Digite o nome do jogo.</div>';return;}
- msg.innerHTML='<div class="message">🔎 A procurar...</div>';
- document.getElementById("gameCard").classList.add("hidden");
+ const termo=document.getElementById("gameInput").value.trim(),msg=document.getElementById("searchMessage");
+ if(!termo){msg.innerHTML='<div class="message badtext">Escreve o nome de uma equipa ou confronto.</div>';return;}
+ msg.innerHTML='<div class="message">🔎 A pesquisar por nome do evento...</div>';document.getElementById("gameCard").classList.add("hidden");
  try{
-  let q=termo.replace(/\s+vs\s+/ig,"_vs_").replace(/\s+v\s+/ig,"_vs_").replace(/\s+/g,"_");
-  let r=await fetch(`${API}/searchevents.php?e=${encodeURIComponent(q)}`);
-  let d=await r.json(),events=d.events||[];
-  if(!events.length){
-   q=termo.replace(/\s+vs\s+/ig," ").replace(/\s+v\s+/ig," ").replace(/\s+/g,"_");
-   r=await fetch(`${API}/searchevents.php?e=${encodeURIComponent(q)}`);
-   d=await r.json();events=d.events||[];
+  let d=await pedirJSON(`${API}/searchevents.php?e=${encodeURIComponent(termo)}`);let eventos=d.event||d.events||[];
+  if(!eventos.length){const partes=termo.split(/\s+(?:vs?\.?|versus)\s+/i).map(x=>x.trim()).filter(Boolean);
+   if(partes.length===2){const tentativas=await Promise.all(partes.map(x=>pedirJSON(`${API}/searchteams.php?t=${encodeURIComponent(x)}`).catch(()=>({teams:[]}))));
+    const equipas=tentativas.map(x=>x.teams?.[0]).filter(Boolean);
+    if(equipas.length===2){const prox=await Promise.all(equipas.map(x=>pedirJSON(`${API}/eventsnext.php?id=${encodeURIComponent(x.idTeam)}`).catch(()=>({events:[]}))));eventos=prox.flatMap(x=>x.events||[]);}
+   }
   }
-  if(!events.length){msg.innerHTML='<div class="message badtext">Jogo não encontrado. Tenta os nomes das equipas.</div>';return;}
-  const n=norm(termo).replace(/\s+vs\s+/g," ");
-  events.sort((a,b)=>(norm(a.strEvent).includes(n)?0:1)-(norm(b.strEvent).includes(n)?0:1));
-  jogoAtual=events[0];mostrarJogo(jogoAtual);
-  msg.innerHTML='<div class="message oktext">✅ Jogo encontrado.</div>';
- }catch(e){
-  console.error(e);
-  msg.innerHTML='<div class="message badtext">Erro de pesquisa. Verifica a internet.</div>';
- }
+  if(!eventos.length){const hoje=await jogosDoDia(dataLocalISO()).catch(()=>[]);eventos=hoje.filter(j=>norm(nomeJogo(j)).includes(norm(termo))||norm(j.strHomeTeam).includes(norm(termo))||norm(j.strAwayTeam).includes(norm(termo)));}
+  if(!eventos.length){msg.innerHTML='<div class="message badtext">Não encontrei esse jogo na fonte gratuita. Tenta pesquisar apenas o nome de uma equipa ou procura pela data em Todos os jogos.</div>';return;}
+  const alvo=norm(termo);eventos.sort((a,b)=>(norm(nomeJogo(a)).includes(alvo)?0:1)-(norm(nomeJogo(b)).includes(alvo)?0:1));jogoAtual=eventos[0];mostrarJogo(jogoAtual);
+  msg.innerHTML=`<div class="message oktext">✅ Encontrei ${eventos.length} resultado(s). A mostrar o mais próximo do termo pesquisado.</div>`;
+ }catch(e){console.error(e);msg.innerHTML=`<div class="message badtext">Erro de pesquisa: ${esc(e.message)}. Verifica a ligação à internet.</div>`;}
 };
 function mostrarJogo(j){
- document.getElementById("gameInfo").innerHTML=
- `<p><b>Confronto:</b> ${esc(j.strHomeTeam)} vs ${esc(j.strAwayTeam)}</p>
- <p><b>Competição:</b> ${esc(j.strLeague||"Não informada")}</p>
- <p><b>Data:</b> ${esc(j.strTimestamp||j.dateEvent||"Não informada")}</p>
- <p><b>Estado:</b> ${esc(j.strStatus||"NS")}</p>`;
- document.getElementById("analysis").innerHTML=
- `<div class="message">🧠 Estado atual: <b>${esc(j.strStatus||"NS")}</b><br>
- Competição: <b>${esc(j.strLeague||"Não informada")}</b><br>
- <span class="small">Esta leitura apresenta dados encontrados; não prevê nem garante resultados.</span></div>`;
- atualizarOpcoesPalpite();
- document.getElementById("gameCard").classList.remove("hidden");
+ document.getElementById("gameInfo").innerHTML=`<p><b>Confronto:</b> ${esc(nomeJogo(j))}</p><p><b>Competição:</b> ${esc(j.strLeague||"Não informada")}</p><p><b>Data:</b> ${esc(dataHora(j))}</p><p><b>Estado:</b> ${esc(j.strStatus||"Por iniciar")}</p><p><b>Placar:</b> ${esc(j.intHomeScore??"—")} - ${esc(j.intAwayScore??"—")}</p>`;
+ document.getElementById("analysis").innerHTML=gerarLeituraAutomatica(j);
+ atualizarOpcoesPalpite();document.getElementById("gameCard").classList.remove("hidden");
+}
+function gerarLeituraAutomatica(j){
+ const casa=Number(j.intHomeScore),fora=Number(j.intAwayScore),temPlacar=Number.isFinite(casa)&&Number.isFinite(fora);
+ const terminou=norm(j.strStatus||"").includes("finished")||norm(j.strStatus||"").includes("match finished");
+ let linhas=`<p><b>Jogo:</b> ${esc(nomeJogo(j))}</p><p><b>Estado:</b> ${esc(j.strStatus||"Não confirmado")}</p>`;
+ if(temPlacar)linhas+=`<p><b>Placar fornecido:</b> ${casa} - ${fora}</p>`;
+ if(terminou&&temPlacar)linhas+=`<div class="message">Este jogo já terminou. O placar é um dado observado, não uma previsão.</div>`;
+ else linhas+=`<div class="message"><b>Mercados em avaliação</b><br>• Dupla chance: aguarda forma recente das duas equipas.<br>• Handicap: aguarda diferença de desempenho e odds.<br>• Total de golos: aguarda médias ofensivas/defensivas.<br>• Minutos de golos: exige histórico temporal detalhado.<br><br><span class="badtext">Ainda não há estatísticas suficientes nesta fonte gratuita para emitir uma dica responsável.</span></div>`;
+ linhas+=`<p class="small">O Caçador não inventa probabilidades, odds, cantos, cartões ou minutos de golos. Quando os dados necessários não estiverem disponíveis, vai indicar “dados insuficientes”.</p>`;
+ return linhas;
 }
 window.atualizarOpcoesPalpite=function(){
  if(!jogoAtual)return;
@@ -213,14 +246,20 @@ window.atualizarOpcoesPalpite=function(){
  <option value="EMPATE">Empate</option>
  <option value="FORA">Vitória — ${esc(jogoAtual.strAwayTeam)}</option>`;
  else if(t==="BTTS")s.innerHTML='<option value="SIM">Ambas marcam — SIM</option><option value="NAO">Ambas marcam — NÃO</option>';
- else s.innerHTML=`<option value="SIM">${t==="OVER15"?"Mais de 1.5 gols":t==="OVER25"?"Mais de 2.5 gols":"Menos de 3.5 gols"}</option>`;
+ else if(t==="DOUBLE1X")s.innerHTML='<option value="SIM">Casa ou empate (1X)</option>';
+ else if(t==="DOUBLEX2")s.innerHTML='<option value="SIM">Empate ou fora (X2)</option>';
+ else if(t==="HANDICAP_HOME")s.innerHTML='<option value="SIM">Casa -1 (vitória por 2+ para ganhar)</option>';
+ else if(t==="HANDICAP_AWAY")s.innerHTML='<option value="SIM">Fora -1 (vitória por 2+ para ganhar)</option>';
+ else s.innerHTML=`<option value="SIM">${t==="OVER15"?"Mais de 1.5 golos":t==="OVER25"?"Mais de 2.5 golos":"Menos de 3.5 golos"}</option>`;
 };
 function textoPalpite(){
  const t=document.getElementById("predictionType").value,v=document.getElementById("predictionValue").value;
  if(t==="1X2")return v==="CASA"?`Vitória — ${jogoAtual.strHomeTeam}`:v==="FORA"?`Vitória — ${jogoAtual.strAwayTeam}`:"Empate";
  if(t==="OVER15")return"Mais de 1.5 gols";
  if(t==="OVER25")return"Mais de 2.5 gols";
- if(t==="UNDER35")return"Menos de 3.5 gols";
+ if(t==="UNDER35")return"Menos de 3.5 golos";
+ if(t==="DOUBLE1X")return"Dupla chance 1X"; if(t==="DOUBLEX2")return"Dupla chance X2";
+ if(t==="HANDICAP_HOME")return"Handicap casa -1"; if(t==="HANDICAP_AWAY")return"Handicap fora -1";
  return v==="SIM"?"Ambas marcam — SIM":"Ambas marcam — NÃO";
 }
 window.guardarPalpite=async function(){
@@ -277,6 +316,10 @@ function calcularStatus(t,v,c,f){
  if(t==="OVER15")return total>1.5?"ACERTO":"ERRO";
  if(t==="OVER25")return total>2.5?"ACERTO":"ERRO";
  if(t==="UNDER35")return total<3.5?"ACERTO":"ERRO";
+ if(t==="DOUBLE1X")return c>=f?"ACERTO":"ERRO";
+ if(t==="DOUBLEX2")return f>=c?"ACERTO":"ERRO";
+ if(t==="HANDICAP_HOME")return c-f>1?"ACERTO":c-f===1?"PUSH":"ERRO";
+ if(t==="HANDICAP_AWAY")return f-c>1?"ACERTO":f-c===1?"PUSH":"ERRO";
  const both=c>0&&f>0;
  return((v==="SIM"&&both)||(v==="NAO"&&!both))?"ACERTO":"ERRO";
 }
@@ -287,7 +330,7 @@ window.verificarResultados=async function(){
   m.textContent="A verificar resultados...";
   const a=await lerHistorico();let count=0;
   for(const p of a){
-   if(["ACERTO","ERRO"].includes(p.status)||!p.idEvent)continue;
+   if(["ACERTO","ERRO","PUSH"].includes(p.status)||!p.idEvent)continue;
    const r=await fetch(`${API}/lookupevent.php?id=${encodeURIComponent(p.idEvent)}`);
    const d=await r.json(),ev=d.events?.[0];
    if(!ev||ev.intHomeScore==null||ev.intAwayScore==null)continue;
