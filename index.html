@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Caçador IA V3 — Comédia Sem Palavras</title>
+<title>Caçador IA V3.1 — Comédia Sem Palavras</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#080d1c;color:#fff}
@@ -16,16 +16,17 @@ header p{margin:8px 0 0;color:#aeb8cf;font-size:14px}
 .card{background:#11182d;border-radius:20px;padding:18px;margin:15px 0;box-shadow:0 7px 22px #0005}
 h2{margin-top:0;font-size:21px}
 input,select,textarea{width:100%;padding:14px;border-radius:12px;border:2px solid #35415f;background:#0c1325;color:#fff;font-size:16px;margin:7px 0 12px}
-textarea{min-height:145px;resize:vertical;line-height:1.5}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
 button{width:100%;padding:14px;border:0;border-radius:13px;margin-top:8px;background:#1878ed;color:#fff;font-size:15px;font-weight:bold}
 button.secondary{background:#29334d}
 button.green{background:#087b4b}
 button.orange{background:#9c5a08}
+button:disabled{opacity:.5}
 .menu{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:15px 0}
 .menu button{margin:0;padding:13px 5px;font-size:13px}
 .section{display:none}.section.active{display:block}
-.message{padding:13px;border-radius:12px;background:#0c1325;margin-top:12px;line-height:1.55}
-.oktext{color:#5ee5a4}.badtext{color:#ff7f8a}.blue{color:#65a7ff}.small{font-size:12px;color:#9faac1}
+.message{padding:13px;border-radius:12px;background:#0c1325;margin-top:12px;line-height:1.55;overflow-wrap:anywhere}
+.oktext{color:#5ee5a4}.badtext{color:#ff7f8a}.blue{color:#65a7ff}.small{font-size:12px;color:#9faac1;line-height:1.5}
 .game{background:#0d1428;border:1px solid #303a5c;border-radius:15px;padding:15px;margin-top:12px}
 .badge{display:inline-block;padding:6px 10px;border-radius:18px;font-weight:bold;margin-top:5px;background:#594800;color:#ffe36b}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
@@ -35,17 +36,21 @@ hr{border:0;border-top:1px solid #2b3450;margin:17px 0}
 .hidden{display:none}
 .scene{background:#0c1325;border:1px solid #35415f;border-radius:14px;padding:14px;margin:12px 0}
 .scene h3{margin:0 0 9px;color:#65a7ff}
+.scene textarea{min-height:85px}
+.scene label{font-size:13px;color:#aeb8cf}
+.scene-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scene-actions button{font-size:13px}
 footer{text-align:center;color:#68748c;padding:25px 10px 40px;font-size:12px}
 @media(max-width:480px){header h1{font-size:23px}.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <header>
-<h1>🎯 Caçador IA V3</h1>
+<h1>🎯 Caçador IA V3.1</h1>
 <p>Caçador IA + Estúdio Comédia Sem Palavras</p>
 </header>
 <div class="container">
-<div id="firebaseStatus" class="status">☁️ Firebase: configuração necessária</div>
+<div id="firebaseStatus" class="status">☁️ A verificar Firebase...</div>
 <div class="menu">
 <button onclick="mostrarAba('pesquisa')">🔎 Pesquisar jogos</button>
 <button onclick="mostrarAba('palpites')">🔮 Palpites</button>
@@ -94,28 +99,35 @@ footer{text-align:center;color:#68748c;padding:25px 10px 40px;font-size:12px}
 <section id="comedia" class="section">
 <div class="card">
 <h2>🎬 Estúdio Comédia Sem Palavras</h2>
-<p>Escreve a história. O estúdio divide-a em cenas de comédia visual com o mesmo protagonista.</p>
+<p>Escreve a história. O estúdio organiza-a em cenas, prepara descrições visuais e prompts para manter o mesmo personagem.</p>
 <label>Nome do personagem</label><input id="character" value="Vaz — o Malandro da Munhava">
 <label>Descrição fixa do personagem</label>
-<textarea id="characterLook">Personagem masculino moçambicano de animação 3D, um pouco gordo, cabelo ligeiramente cheio, rosto expressivo, roupa casual simples. Manter exatamente o mesmo rosto, corpo, cabelo e roupa em todas as cenas.</textarea>
-<label>A tua história</label>
-<textarea id="story" placeholder="Ex.: Vaz vai comprar comida, tenta impressionar a vendedora e acaba por derrubar a bebida..."></textarea>
+<textarea id="characterLook">Personagem masculino moçambicano de animação 3D, um pouco gordo, cabelo ligeiramente cheio, rosto expressivo, roupa casual simples. Manter exatamente o mesmo rosto, corpo, cabelo, penteado e roupa em todas as cenas. Não alterar a aparência entre cenas.</textarea>
+<label>A tua história completa</label>
+<textarea id="story" placeholder="Escreve aqui a história completa. Ex.: Vaz vai comprar comida, tenta impressionar a vendedora e acaba por derrubar a bebida..."></textarea>
+<label>Como dividir a história</label>
+<select id="sceneMode">
+<option value="auto">Automático — dividir por acontecimentos e frases</option>
+<option value="paragraph">Uma cena por parágrafo</option>
+<option value="short">Cenas curtas — melhor para vídeos rápidos</option>
+</select>
 <label>Formato do vídeo</label>
-<select id="videoFormat"><option value="9:16">Vertical 9:16 — TikTok, Reels e Shorts</option><option value="16:9">Horizontal 16:9</option></select>
+<select id="videoFormat"><option value="9:16">Vertical 9:16 — TikTok, Reels e Shorts</option><option value="16:9">Horizontal 16:9 — YouTube</option></select>
 <button class="green" onclick="criarCenas()">✨ Criar cenas automaticamente</button>
+<button class="secondary" onclick="guardarRascunho()">💾 Guardar história neste telefone</button>
+<button class="secondary" onclick="recuperarRascunho()">📂 Recuperar história guardada</button>
 <div id="comedyResult"></div>
 </div>
 </section>
 </div>
-<footer>Caçador IA V3 · Comédia Sem Palavras<br>Estúdio de cenas — geração de vídeo automático requer ligação a um serviço externo.</footer>
+<footer>Caçador IA V3.1 · Comédia Sem Palavras<br>O estúdio prepara roteiro e prompts. Para gerar vídeos reais, é necessário ligar um serviço externo de vídeo.</footer>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,addDoc,getDocs,doc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-/* IMPORTANTE: substituir pelos dados WEB reais do projeto Firebase cacador-ia.
-   Não publicar chaves secretas de serviços de geração de vídeo neste ficheiro. */
+/* Coloca aqui os dados Web do teu projeto Firebase cacador-ia. */
 const firebaseConfig={
   apiKey:"COLOQUE_AQUI_O_API_KEY",
   authDomain:"COLOQUE_AQUI_O_AUTH_DOMAIN",
@@ -128,54 +140,300 @@ let db=null,jogoAtual=null;
 const API="https://www.thesportsdb.com/api/v1/json/123";
 const firebasePronto=Object.values(firebaseConfig).every(v=>v&&!v.startsWith("COLOQUE_AQUI"));
 if(firebasePronto){
- try{const app=initializeApp(firebaseConfig);db=getFirestore(app);await signInAnonymously(getAuth(app));
- document.getElementById("firebaseStatus").textContent="☁️ Firebase conectado";document.getElementById("firebaseStatus").classList.add("ok");
- }catch(e){console.error(e);document.getElementById("firebaseStatus").textContent="❌ Firebase: erro de ligação";}
-}else{document.getElementById("firebaseStatus").textContent="⚠️ Firebase: falta colocar a configuração Web verdadeira";}
-window.mostrarAba=function(nome){document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));document.getElementById(nome).classList.add("active");if(nome==="palpites")carregarPalpites();if(nome==="historico")carregarHistorico();window.scrollTo({top:0,behavior:"smooth"});};
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
-function norm(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();}
+ try{
+  const app=initializeApp(firebaseConfig);
+  db=getFirestore(app);
+  await signInAnonymously(getAuth(app));
+  document.getElementById("firebaseStatus").textContent="☁️ Firebase conectado";
+  document.getElementById("firebaseStatus").classList.add("ok");
+ }catch(e){
+  console.error(e);
+  document.getElementById("firebaseStatus").textContent="❌ Firebase: erro de ligação — verifica a configuração e a autenticação anónima.";
+ }
+}else{
+ document.getElementById("firebaseStatus").textContent="⚠️ Firebase: falta colocar a configuração Web verdadeira.";
+}
+window.mostrarAba=function(nome){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ document.getElementById(nome).classList.add("active");
+ if(nome==="palpites")carregarPalpites();
+ if(nome==="historico")carregarHistorico();
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function norm(v){
+ return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+}
 window.procurarJogo=async function(){
- const termo=document.getElementById("gameInput").value.trim(),msg=document.getElementById("searchMessage");
+ const termo=document.getElementById("gameInput").value.trim();
+ const msg=document.getElementById("searchMessage");
  if(!termo){msg.innerHTML='<div class="message badtext">Digite o nome do jogo.</div>';return;}
- msg.innerHTML='<div class="message">🔎 A procurar...</div>';document.getElementById("gameCard").classList.add("hidden");
- try{let q=termo.replace(/\s+vs\s+/ig,"_vs_").replace(/\s+v\s+/ig,"_vs_").replace(/\s+/g,"_");
- let r=await fetch(`${API}/searchevents.php?e=${encodeURIComponent(q)}`),d=await r.json(),events=d.events||[];
- if(!events.length){q=termo.replace(/\s+vs\s+/ig," ").replace(/\s+v\s+/ig," ").replace(/\s+/g,"_");r=await fetch(`${API}/searchevents.php?e=${encodeURIComponent(q)}`);d=await r.json();events=d.events||[];}
- if(!events.length){msg.innerHTML='<div class="message badtext">Jogo não encontrado. Tenta os nomes das equipas.</div>';return;}
- const n=norm(termo).replace(/\s+vs\s+/g," ");events.sort((a,b)=>(norm(a.strEvent).includes(n)?0:1)-(norm(b.strEvent).includes(n)?0:1));jogoAtual=events[0];mostrarJogo(jogoAtual);msg.innerHTML='<div class="message oktext">✅ Jogo encontrado.</div>';
- }catch(e){console.error(e);msg.innerHTML='<div class="message badtext">Erro de pesquisa. Verifica a internet.</div>';}
+ msg.innerHTML='<div class="message">🔎 A procurar...</div>';
+ document.getElementById("gameCard").classList.add("hidden");
+ try{
+  let q=termo.replace(/\s+vs\s+/ig,"_vs_").replace(/\s+v\s+/ig,"_vs_").replace(/\s+/g,"_");
+  let r=await fetch(`${API}/searchevents.php?e=${encodeURIComponent(q)}`);
+  let d=await r.json(),events=d.events||[];
+  if(!events.length){
+   q=termo.replace(/\s+vs\s+/ig," ").replace(/\s+v\s+/ig," ").replace(/\s+/g,"_");
+   r=await fetch(`${API}/searchevents.php?e=${encodeURIComponent(q)}`);
+   d=await r.json();events=d.events||[];
+  }
+  if(!events.length){msg.innerHTML='<div class="message badtext">Jogo não encontrado. Tenta os nomes das equipas.</div>';return;}
+  const n=norm(termo).replace(/\s+vs\s+/g," ");
+  events.sort((a,b)=>(norm(a.strEvent).includes(n)?0:1)-(norm(b.strEvent).includes(n)?0:1));
+  jogoAtual=events[0];mostrarJogo(jogoAtual);
+  msg.innerHTML='<div class="message oktext">✅ Jogo encontrado.</div>';
+ }catch(e){
+  console.error(e);
+  msg.innerHTML='<div class="message badtext">Erro de pesquisa. Verifica a internet.</div>';
+ }
 };
-function mostrarJogo(j){document.getElementById("gameInfo").innerHTML=`<p><b>Confronto:</b> ${esc(j.strHomeTeam)} vs ${esc(j.strAwayTeam)}</p><p><b>Competição:</b> ${esc(j.strLeague||"Não informada")}</p><p><b>Data:</b> ${esc(j.strTimestamp||j.dateEvent||"Não informada")}</p><p><b>Estado:</b> ${esc(j.strStatus||"NS")}</p>`;
- document.getElementById("analysis").innerHTML=`<div class="message">🧠 Estado atual: <b>${esc(j.strStatus||"NS")}</b><br>Competição: <b>${esc(j.strLeague||"Não informada")}</b><br><span class="small">Esta leitura apresenta dados encontrados; não prevê nem garante resultados.</span></div>`;
- atualizarOpcoesPalpite();document.getElementById("gameCard").classList.remove("hidden");}
-window.atualizarOpcoesPalpite=function(){if(!jogoAtual)return;const t=document.getElementById("predictionType").value,s=document.getElementById("predictionValue");
- if(t==="1X2")s.innerHTML=`<option value="CASA">Vitória — ${esc(jogoAtual.strHomeTeam)}</option><option value="EMPATE">Empate</option><option value="FORA">Vitória — ${esc(jogoAtual.strAwayTeam)}</option>`;
+function mostrarJogo(j){
+ document.getElementById("gameInfo").innerHTML=
+ `<p><b>Confronto:</b> ${esc(j.strHomeTeam)} vs ${esc(j.strAwayTeam)}</p>
+ <p><b>Competição:</b> ${esc(j.strLeague||"Não informada")}</p>
+ <p><b>Data:</b> ${esc(j.strTimestamp||j.dateEvent||"Não informada")}</p>
+ <p><b>Estado:</b> ${esc(j.strStatus||"NS")}</p>`;
+ document.getElementById("analysis").innerHTML=
+ `<div class="message">🧠 Estado atual: <b>${esc(j.strStatus||"NS")}</b><br>
+ Competição: <b>${esc(j.strLeague||"Não informada")}</b><br>
+ <span class="small">Esta leitura apresenta dados encontrados; não prevê nem garante resultados.</span></div>`;
+ atualizarOpcoesPalpite();
+ document.getElementById("gameCard").classList.remove("hidden");
+}
+window.atualizarOpcoesPalpite=function(){
+ if(!jogoAtual)return;
+ const t=document.getElementById("predictionType").value;
+ const s=document.getElementById("predictionValue");
+ if(t==="1X2")s.innerHTML=
+ `<option value="CASA">Vitória — ${esc(jogoAtual.strHomeTeam)}</option>
+ <option value="EMPATE">Empate</option>
+ <option value="FORA">Vitória — ${esc(jogoAtual.strAwayTeam)}</option>`;
  else if(t==="BTTS")s.innerHTML='<option value="SIM">Ambas marcam — SIM</option><option value="NAO">Ambas marcam — NÃO</option>';
- else s.innerHTML=`<option value="SIM">${t==="OVER15"?"Mais de 1.5 gols":t==="OVER25"?"Mais de 2.5 gols":"Menos de 3.5 gols"}</option>`;};
-function textoPalpite(){const t=document.getElementById("predictionType").value,v=document.getElementById("predictionValue").value;if(t==="1X2")return v==="CASA"?`Vitória — ${jogoAtual.strHomeTeam}`:v==="FORA"?`Vitória — ${jogoAtual.strAwayTeam}`:"Empate";if(t==="OVER15")return"Mais de 1.5 gols";if(t==="OVER25")return"Mais de 2.5 gols";if(t==="UNDER35")return"Menos de 3.5 gols";return v==="SIM"?"Ambas marcam — SIM":"Ambas marcam — NÃO";}
-window.guardarPalpite=async function(){const m=document.getElementById("saveMessage");if(!db){m.innerHTML='<div class="message badtext">Firebase ainda não está configurado.</div>';return;}if(!jogoAtual){m.innerHTML='<div class="message badtext">Primeiro pesquisa um jogo.</div>';return;}
- try{const tipo=document.getElementById("predictionType").value,valor=document.getElementById("predictionValue").value;
- const ref=await addDoc(collection(db,"historico"),{idEvent:String(jogoAtual.idEvent||""),confronto:jogoAtual.strEvent||`${jogoAtual.strHomeTeam} vs ${jogoAtual.strAwayTeam}`,casa:jogoAtual.strHomeTeam||"",fora:jogoAtual.strAwayTeam||"",competicao:jogoAtual.strLeague||"",dataJogo:jogoAtual.strTimestamp||jogoAtual.dateEvent||"",local:jogoAtual.strVenue||"",tipoPalpite:tipo,valorPalpite:valor,palpite:textoPalpite(),status:"pendente",resultadoReal:"",placarCasa:null,placarFora:null,criadoEm:serverTimestamp()});
- m.innerHTML=`<div class="message oktext">✅ Palpite guardado. ID: ${esc(ref.id)}</div>`;}catch(e){m.innerHTML=`<div class="message badtext">Erro ao guardar: ${esc(e.message)}</div>`;}};
-async function lerHistorico(){if(!db)throw new Error("Firebase não configurado.");const snap=await getDocs(collection(db,"historico")),a=[];snap.forEach(x=>a.push({id:x.id,...x.data()}));a.sort((x,y)=>(y.criadoEm?.seconds||0)-(x.criadoEm?.seconds||0));return a;}
-function cardPalpite(p){const c=p.status==="ACERTO"?"oktext":p.status==="ERRO"?"badtext":"yellow";return `<div class="game"><b>⚽ ${esc(p.confronto||"Jogo")}</b><p>Palpite: ${esc(p.palpite||"—")}</p><p>Resultado: ${esc(p.resultadoReal||"Ainda não disponível")}</p><span class="badge ${c}">${esc(p.status||"PENDENTE")}</span></div>`;}
-window.carregarPalpites=async function(){const a=document.getElementById("predictionsList");a.innerHTML="A carregar...";try{const x=await lerHistorico();a.innerHTML=x.length?x.map(cardPalpite).join(""):"Ainda não há palpites.";}catch(e){a.textContent=e.message;}};
-window.carregarHistorico=async function(){const l=document.getElementById("historyList");l.innerHTML="A carregar...";try{const a=await lerHistorico();document.getElementById("total").textContent=a.length;document.getElementById("acertos").textContent=a.filter(x=>x.status==="ACERTO").length;document.getElementById("erros").textContent=a.filter(x=>x.status==="ERRO").length;document.getElementById("pendentes").textContent=a.filter(x=>!x.status||x.status==="pendente").length;l.innerHTML=a.length?a.map(cardPalpite).join(""):"Histórico vazio.";}catch(e){l.textContent=e.message;}};
-function calcularStatus(t,v,c,f){const total=c+f;if(t==="1X2")return(v==="CASA"&&c>f)||(v==="EMPATE"&&c===f)||(v==="FORA"&&f>c)?"ACERTO":"ERRO";if(t==="OVER15")return total>1.5?"ACERTO":"ERRO";if(t==="OVER25")return total>2.5?"ACERTO":"ERRO";if(t==="UNDER35")return total<3.5?"ACERTO":"ERRO";const both=c>0&&f>0;return((v==="SIM"&&both)||(v==="NAO"&&!both))?"ACERTO":"ERRO";}
-window.verificarResultados=async function(){const m=document.getElementById("historyMessage");try{if(!db)throw new Error("Firebase não configurado.");m.textContent="A verificar resultados...";const a=await lerHistorico();let count=0;for(const p of a){if(["ACERTO","ERRO"].includes(p.status)||!p.idEvent)continue;const r=await fetch(`${API}/lookupevent.php?id=${encodeURIComponent(p.idEvent)}`),d=await r.json(),ev=d.events?.[0];if(!ev||ev.intHomeScore==null||ev.intAwayScore==null)continue;const c=Number(ev.intHomeScore),f=Number(ev.intAwayScore),status=calcularStatus(p.tipoPalpite,p.valorPalpite,c,f);await updateDoc(doc(db,"historico",p.id),{resultadoReal:`${c} - ${f}`,placarCasa:c,placarFora:f,status,verificadoEm:serverTimestamp()});count++;}m.innerHTML=`<div class="message oktext">${count} resultado(s) atualizado(s).</div>`;await carregarHistorico();}catch(e){m.innerHTML=`<div class="message badtext">${esc(e.message)}</div>`;}};
-window.criarCenas=function(){
- const raw=document.getElementById("story").value.trim(),name=document.getElementById("character").value.trim(),look=document.getElementById("characterLook").value.trim(),format=document.getElementById("videoFormat").value,out=document.getElementById("comedyResult");
- if(!raw){out.innerHTML='<div class="message badtext">Escreve primeiro uma história.</div>';return;}
- const sentences=raw.match(/[^.!?]+[.!?]?/g)||[raw],chunks=[];let current="";
- sentences.map(s=>s.trim()).filter(Boolean).forEach(s=>{if((current+" "+s).trim().length>180&&current){chunks.push(current);current=s;}else current=(current+" "+s).trim();});if(current)chunks.push(current);
- const beats=chunks.length>1?chunks:[raw];
- const scenes=beats.map((b,i)=>({title:`Cena ${i+1}`,action:b,visual:`Plano vertical ${format}. ${name} participa nesta ação: ${b} Mostrar expressões faciais fortes, gestos claros e comédia física. Sem diálogo, sem legendas e sem mudar o desenho do personagem.`,prompt:`Animação 3D de comédia visual, ${look} Personagem: ${name}. Cena ${i+1}: ${b} Movimento natural, expressões exageradas, continuidade visual rigorosa, sem palavras faladas, formato ${format}.`}));
- out.innerHTML=`<div class="message oktext">✅ ${scenes.length} cena(s) preparadas. Esta é uma divisão inicial automática; podes editar os textos antes de gerar o vídeo.</div>`+scenes.map((s,i)=>`<div class="scene"><h3>${s.title}</h3><p><b>Ação:</b> ${esc(s.action)}</p><p><b>Descrição visual:</b> ${esc(s.visual)}</p><p><b>Prompt para gerar a cena:</b><br>${esc(s.prompt)}</p><button class="secondary" onclick="copiarCena(${i})">📋 Copiar prompt desta cena</button></div>`).join("")+`<button class="green" onclick="copiarTodosPrompts()">📋 Copiar todos os prompts</button><p class="small">Nota: este estúdio prepara roteiro e prompts. Ainda não cria ficheiros de vídeo; para isso é necessária uma API de vídeo ligada com segurança a um servidor.</p>`;
- window.__cenasGeradas=scenes;
+ else s.innerHTML=`<option value="SIM">${t==="OVER15"?"Mais de 1.5 gols":t==="OVER25"?"Mais de 2.5 gols":"Menos de 3.5 gols"}</option>`;
 };
-window.copiarCena=function(i){const s=window.__cenasGeradas?.[i];if(s)navigator.clipboard?.writeText(s.prompt).then(()=>alert("Prompt copiado." )).catch(()=>alert(s.prompt));};
-window.copiarTodosPrompts=function(){const t=(window.__cenasGeradas||[]).map(s=>s.title+"\n"+s.prompt).join("\n\n");navigator.clipboard?.writeText(t).then(()=>alert("Prompts copiados.")).catch(()=>alert(t));};
+function textoPalpite(){
+ const t=document.getElementById("predictionType").value,v=document.getElementById("predictionValue").value;
+ if(t==="1X2")return v==="CASA"?`Vitória — ${jogoAtual.strHomeTeam}`:v==="FORA"?`Vitória — ${jogoAtual.strAwayTeam}`:"Empate";
+ if(t==="OVER15")return"Mais de 1.5 gols";
+ if(t==="OVER25")return"Mais de 2.5 gols";
+ if(t==="UNDER35")return"Menos de 3.5 gols";
+ return v==="SIM"?"Ambas marcam — SIM":"Ambas marcam — NÃO";
+}
+window.guardarPalpite=async function(){
+ const m=document.getElementById("saveMessage");
+ if(!db){m.innerHTML='<div class="message badtext">Firebase ainda não está configurado.</div>';return;}
+ if(!jogoAtual){m.innerHTML='<div class="message badtext">Primeiro pesquisa um jogo.</div>';return;}
+ try{
+  const tipo=document.getElementById("predictionType").value,valor=document.getElementById("predictionValue").value;
+  const ref=await addDoc(collection(db,"historico"),{
+   idEvent:String(jogoAtual.idEvent||""),
+   confronto:jogoAtual.strEvent||`${jogoAtual.strHomeTeam} vs ${jogoAtual.strAwayTeam}`,
+   casa:jogoAtual.strHomeTeam||"",fora:jogoAtual.strAwayTeam||"",
+   competicao:jogoAtual.strLeague||"",dataJogo:jogoAtual.strTimestamp||jogoAtual.dateEvent||"",
+   local:jogoAtual.strVenue||"",tipoPalpite:tipo,valorPalpite:valor,
+   palpite:textoPalpite(),status:"pendente",resultadoReal:"",
+   placarCasa:null,placarFora:null,criadoEm:serverTimestamp()
+  });
+  m.innerHTML=`<div class="message oktext">✅ Palpite guardado. ID: ${esc(ref.id)}</div>`;
+ }catch(e){m.innerHTML=`<div class="message badtext">Erro ao guardar: ${esc(e.message)}</div>`;}
+};
+async function lerHistorico(){
+ if(!db)throw new Error("Firebase não configurado.");
+ const snap=await getDocs(collection(db,"historico")),a=[];
+ snap.forEach(x=>a.push({id:x.id,...x.data()}));
+ a.sort((x,y)=>(y.criadoEm?.seconds||0)-(x.criadoEm?.seconds||0));
+ return a;
+}
+function cardPalpite(p){
+ const c=p.status==="ACERTO"?"oktext":p.status==="ERRO"?"badtext":"";
+ return `<div class="game"><b>⚽ ${esc(p.confronto||"Jogo")}</b>
+ <p>Palpite: ${esc(p.palpite||"—")}</p>
+ <p>Resultado: ${esc(p.resultadoReal||"Ainda não disponível")}</p>
+ <span class="badge ${c}">${esc(p.status||"PENDENTE")}</span></div>`;
+}
+window.carregarPalpites=async function(){
+ const a=document.getElementById("predictionsList");a.innerHTML="A carregar...";
+ try{const x=await lerHistorico();a.innerHTML=x.length?x.map(cardPalpite).join(""):"Ainda não há palpites.";}
+ catch(e){a.textContent=e.message;}
+};
+window.carregarHistorico=async function(){
+ const l=document.getElementById("historyList");l.innerHTML="A carregar...";
+ try{
+  const a=await lerHistorico();
+  document.getElementById("total").textContent=a.length;
+  document.getElementById("acertos").textContent=a.filter(x=>x.status==="ACERTO").length;
+  document.getElementById("erros").textContent=a.filter(x=>x.status==="ERRO").length;
+  document.getElementById("pendentes").textContent=a.filter(x=>!x.status||x.status==="pendente").length;
+  l.innerHTML=a.length?a.map(cardPalpite).join(""):"Histórico vazio.";
+ }catch(e){l.textContent=e.message;}
+};
+function calcularStatus(t,v,c,f){
+ const total=c+f;
+ if(t==="1X2")return(v==="CASA"&&c>f)||(v==="EMPATE"&&c===f)||(v==="FORA"&&f>c)?"ACERTO":"ERRO";
+ if(t==="OVER15")return total>1.5?"ACERTO":"ERRO";
+ if(t==="OVER25")return total>2.5?"ACERTO":"ERRO";
+ if(t==="UNDER35")return total<3.5?"ACERTO":"ERRO";
+ const both=c>0&&f>0;
+ return((v==="SIM"&&both)||(v==="NAO"&&!both))?"ACERTO":"ERRO";
+}
+window.verificarResultados=async function(){
+ const m=document.getElementById("historyMessage");
+ try{
+  if(!db)throw new Error("Firebase não configurado.");
+  m.textContent="A verificar resultados...";
+  const a=await lerHistorico();let count=0;
+  for(const p of a){
+   if(["ACERTO","ERRO"].includes(p.status)||!p.idEvent)continue;
+   const r=await fetch(`${API}/lookupevent.php?id=${encodeURIComponent(p.idEvent)}`);
+   const d=await r.json(),ev=d.events?.[0];
+   if(!ev||ev.intHomeScore==null||ev.intAwayScore==null)continue;
+   const c=Number(ev.intHomeScore),f=Number(ev.intAwayScore);
+   const status=calcularStatus(p.tipoPalpite,p.valorPalpite,c,f);
+   await updateDoc(doc(db,"historico",p.id),{
+    resultadoReal:`${c} - ${f}`,placarCasa:c,placarFora:f,status,verificadoEm:serverTimestamp()
+   });
+   count++;
+  }
+  m.innerHTML=`<div class="message oktext">${count} resultado(s) atualizado(s).</div>`;
+  await carregarHistorico();
+ }catch(e){m.innerHTML=`<div class="message badtext">${esc(e.message)}</div>`;}
+};
+
+/* ESTÚDIO DE COMÉDIA */
+let cenasGeradas=[];
+function dividirHistoria(texto,modo){
+ const limpo=texto.replace(/\r/g,"").trim();
+ if(modo==="paragraph"){
+  return limpo.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ }
+ let frases=limpo.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[limpo];
+ frases=frases.map(x=>x.trim()).filter(Boolean);
+ if(modo==="short"){
+  const grupos=[];
+  for(let i=0;i<frases.length;i+=1)grupos.push(frases[i]);
+  return grupos;
+ }
+ const grupos=[];let atual="";
+ frases.forEach(frase=>{
+  if(!atual){atual=frase;return;}
+  if((atual+" "+frase).length>230){grupos.push(atual);atual=frase;}
+  else atual+=" "+frase;
+ });
+ if(atual)grupos.push(atual);
+ return grupos;
+}
+window.criarCenas=function(){
+ const raw=document.getElementById("story").value.trim();
+ const name=document.getElementById("character").value.trim()||"Vaz — o Malandro da Munhava";
+ const look=document.getElementById("characterLook").value.trim();
+ const format=document.getElementById("videoFormat").value;
+ const mode=document.getElementById("sceneMode").value;
+ const out=document.getElementById("comedyResult");
+ if(!raw){out.innerHTML='<div class="message badtext">Escreve primeiro a tua história.</div>';return;}
+ if(!look){out.innerHTML='<div class="message badtext">Escreve a descrição fixa do personagem.</div>';return;}
+ const beats=dividirHistoria(raw,mode);
+ cenasGeradas=beats.map((b,i)=>{
+  const n=i+1;
+  const base=`${look} O personagem principal é ${name}. Preservar rigorosamente a mesma identidade visual em todas as cenas: mesmo rosto, corpo, cabelo, roupa e proporções.`;
+  const visual=`Animação 3D de comédia física, formato ${format}. ${base} Acontecimento desta cena: ${b} Mostrar claramente a ação, a reação facial e a linguagem corporal. Cenário coerente com a história. Sem diálogo, sem balões, sem legendas, sem texto escrito e sem marcas de água.`;
+  const prompt=`Cria uma cena de vídeo em animação 3D para a série Comédia Sem Palavras. FORMATO: ${format}. PERSONAGEM FIXO: ${base} AÇÃO DA CENA ${n}: ${b} DIREÇÃO: comédia visual, expressões faciais exageradas, movimentos naturais e fáceis de entender sem palavras. CONTINUIDADE: manter exatamente o mesmo personagem e o mesmo estilo 3D das outras cenas. Não acrescentar personagens principais novos. Sem falas, sem legendas, sem texto no ecrã.`;
+  return {title:`Cena ${n}`,action:b,visual,prompt};
+ });
+ renderizarCenas();
+};
+function renderizarCenas(){
+ const out=document.getElementById("comedyResult");
+ if(!cenasGeradas.length){out.innerHTML="";return;}
+ out.innerHTML=`<div class="message oktext">✅ ${cenasGeradas.length} cena(s) preparadas. Podes editar a ação de cada cena e atualizar o respetivo prompt.</div>
+ <div class="message"><b>Ordem da história:</b> as cenas aparecem pela ordem em que escreveste os acontecimentos.</div>`+
+ cenasGeradas.map((s,i)=>`<div class="scene">
+ <h3>${s.title}</h3>
+ <label>Ação desta cena (podes editar)</label>
+ <textarea id="acao_${i}">${esc(s.action)}</textarea>
+ <button class="secondary" onclick="atualizarPrompt(${i})">🔄 Atualizar prompt desta cena</button>
+ <label>Prompt visual para gerar o vídeo</label>
+ <textarea id="prompt_${i}" readonly>${esc(s.prompt)}</textarea>
+ <div class="scene-actions">
+ <button onclick="copiarCena(${i})">📋 Copiar prompt</button>
+ <button class="secondary" onclick="copiarAcao(${i})">Copiar ação</button>
+ </div>
+ </div>`).join("")+
+ `<button class="green" onclick="copiarTodosPrompts()">📋 Copiar todos os prompts</button>
+ <button class="secondary" onclick="baixarRoteiro()">⬇️ Baixar roteiro em TXT</button>
+ <p class="small">Importante: esta versão organiza a história e escreve prompts. Ainda não gera nem exporta vídeos automaticamente. Para isso será necessário ligar uma API de vídeo através de um servidor seguro.</p>`;
+}
+window.atualizarPrompt=function(i){
+ const acao=document.getElementById(`acao_${i}`).value.trim();
+ if(!acao){alert("Escreve a ação desta cena.");return;}
+ const name=document.getElementById("character").value.trim()||"Vaz — o Malandro da Munhava";
+ const look=document.getElementById("characterLook").value.trim();
+ const format=document.getElementById("videoFormat").value;
+ const base=`${look} O personagem principal é ${name}. Manter exatamente o mesmo rosto, corpo, cabelo, roupa e proporções em todas as cenas.`;
+ cenasGeradas[i].action=acao;
+ cenasGeradas[i].prompt=`Cria uma cena de vídeo em animação 3D para a série Comédia Sem Palavras. FORMATO: ${format}. PERSONAGEM FIXO: ${base} AÇÃO DA CENA ${i+1}: ${acao} DIREÇÃO: comédia visual, expressões faciais exageradas, movimentos naturais e fáceis de entender sem palavras. CONTINUIDADE: manter exatamente o mesmo personagem e o mesmo estilo 3D das outras cenas. Sem falas, sem legendas, sem texto no ecrã.`;
+ cenasGeradas[i].visual=`${base} Acontecimento: ${acao}`;
+ document.getElementById(`prompt_${i}`).value=cenasGeradas[i].prompt;
+ alert("Prompt atualizado.");
+};
+window.copiarCena=async function(i){
+ const p=document.getElementById(`prompt_${i}`)?.value||cenasGeradas[i]?.prompt||"";
+ await copiarTexto(p);
+};
+window.copiarAcao=async function(i){
+ const p=document.getElementById(`acao_${i}`)?.value||"";
+ await copiarTexto(p);
+};
+window.copiarTodosPrompts=async function(){
+ const lista=cenasGeradas.map((s,i)=>{
+  const acao=document.getElementById(`acao_${i}`)?.value||s.action;
+  const prompt=document.getElementById(`prompt_${i}`)?.value||s.prompt;
+  return `${s.title}\nAÇÃO: ${acao}\nPROMPT:\n${prompt}`;
+ }).join("\n\n--------------------\n\n");
+ await copiarTexto(lista);
+};
+async function copiarTexto(t){
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);alert("Copiado com sucesso.");}
+  else{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();alert("Texto copiado.");}
+ }catch(e){alert("Não foi possível copiar automaticamente. Seleciona e copia o texto manualmente.");}
+}
+window.baixarRoteiro=function(){
+ const texto=cenasGeradas.map((s,i)=>{
+  const acao=document.getElementById(`acao_${i}`)?.value||s.action;
+  const prompt=document.getElementById(`prompt_${i}`)?.value||s.prompt;
+  return `${s.title}\nAÇÃO: ${acao}\n\nPROMPT:\n${prompt}`;
+ }).join("\n\n============================\n\n");
+ const blob=new Blob([texto],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="roteiro-comedia-sem-palavras.txt";a.click();URL.revokeObjectURL(url);
+};
+window.guardarRascunho=function(){
+ const dados={
+  character:document.getElementById("character").value,
+  characterLook:document.getElementById("characterLook").value,
+  story:document.getElementById("story").value,
+  videoFormat:document.getElementById("videoFormat").value,
+  sceneMode:document.getElementById("sceneMode").value
+ };
+ try{localStorage.setItem("comediaSemPalavrasRascunho",JSON.stringify(dados));alert("História guardada neste telefone.");}
+ catch(e){alert("Não foi possível guardar neste telefone.");}
+};
+window.recuperarRascunho=function(){
+ try{
+  const d=JSON.parse(localStorage.getItem("comediaSemPalavrasRascunho")||"null");
+  if(!d){alert("Ainda não existe uma história guardada.");return;}
+  document.getElementById("character").value=d.character||"Vaz — o Malandro da Munhava";
+  document.getElementById("characterLook").value=d.characterLook||"";
+  document.getElementById("story").value=d.story||"";
+  document.getElementById("videoFormat").value=d.videoFormat||"9:16";
+  document.getElementById("sceneMode").value=d.sceneMode||"auto";
+  alert("História recuperada.");
+ }catch(e){alert("Não foi possível recuperar a história.");}
+};
 document.getElementById("gameInput").addEventListener("keydown",e=>{if(e.key==="Enter")procurarJogo();});
 </script>
 </body>
