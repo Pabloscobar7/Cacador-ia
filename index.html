@@ -3,429 +3,180 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Caçador IA V2.2</title>
-
+<title>Caçador IA V3 — Comédia Sem Palavras</title>
 <style>
-*{
-    box-sizing:border-box;
-}
-
-body{
-    margin:0;
-    font-family:Arial,sans-serif;
-    background:#080d1c;
-    color:#fff;
-}
-
-header{
-    text-align:center;
-    padding:22px 14px 12px;
-}
-
-header h1{
-    margin:0;
-    font-size:29px;
-}
-
-header p{
-    margin:8px 0 0;
-    color:#aeb8cf;
-    font-size:15px;
-}
-
-.container{
-    width:94%;
-    max-width:720px;
-    margin:auto;
-}
-
-.status{
-    padding:13px;
-    border-radius:14px;
-    text-align:center;
-    margin:14px 0;
-    background:#3d1b20;
-    color:#ffadb5;
-}
-
-.status.ok{
-    background:#064b30;
-    color:#63e5a5;
-}
-
-.card{
-    background:#11182d;
-    border-radius:23px;
-    padding:21px;
-    margin:16px 0;
-    box-shadow:0 7px 22px #0005;
-}
-
-h2{
-    margin-top:0;
-}
-
-input,
-select{
-    width:100%;
-    padding:16px;
-    border-radius:14px;
-    border:2px solid #35415f;
-    background:#0c1325;
-    color:#fff;
-    font-size:16px;
-    outline:none;
-}
-
-input:focus,
-select:focus{
-    border-color:#1878ed;
-}
-
-button{
-    width:100%;
-    padding:15px;
-    border:0;
-    border-radius:14px;
-    margin-top:10px;
-    background:#1878ed;
-    color:#fff;
-    font-size:16px;
-    font-weight:bold;
-}
-
-button.secondary{
-    background:#29334d;
-}
-
-button.green{
-    background:#087b4b;
-}
-
-button.orange{
-    background:#9c5a08;
-}
-
-button.red{
-    background:#8a2631;
-}
-
-button:active{
-    transform:scale(.98);
-}
-
-.menu{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:9px;
-    margin:15px 0;
-}
-
-.menu button{
-    margin:0;
-    padding:13px 5px;
-    font-size:14px;
-}
-
-.section{
-    display:none;
-}
-
-.section.active{
-    display:block;
-}
-
-.message{
-    padding:14px;
-    border-radius:13px;
-    background:#0c1325;
-    margin-top:13px;
-    line-height:1.55;
-}
-
-.oktext{
-    color:#5ee5a4;
-}
-
-.badtext{
-    color:#ff7f8a;
-}
-
-.yellow{
-    color:#ffd166;
-}
-
-.blue{
-    color:#65a7ff;
-}
-
-.small{
-    font-size:13px;
-    color:#9faac1;
-}
-
-.game{
-    background:#0d1428;
-    border:1px solid #303a5c;
-    border-radius:18px;
-    padding:17px;
-    margin-top:13px;
-}
-
-.game h3{
-    margin:0 0 10px;
-}
-
-.badge{
-    display:inline-block;
-    padding:6px 10px;
-    border-radius:18px;
-    font-weight:bold;
-    margin-top:5px;
-}
-
-.pending{
-    background:#594800;
-    color:#ffe36b;
-}
-
-.win{
-    background:#075d3b;
-    color:#67efb0;
-}
-
-.loss{
-    background:#681923;
-    color:#ff929c;
-}
-
-.stats{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:8px;
-}
-
-.stat{
-    background:#0d1428;
-    border:1px solid #303a5c;
-    border-radius:14px;
-    padding:12px 5px;
-    text-align:center;
-}
-
-.stat strong{
-    display:block;
-    font-size:21px;
-    margin-bottom:4px;
-}
-
-hr{
-    border:0;
-    border-top:1px solid #2b3450;
-    margin:18px 0;
-}
-
-.loading{
-    text-align:center;
-    padding:18px;
-    color:#9fb8dd;
-}
-
-.hidden{
-    display:none;
-}
-
-footer{
-    text-align:center;
-    color:#68748c;
-    padding:25px 10px 40px;
-    font-size:12px;
-}
-
-@media(max-width:480px){
-
-    header h1{
-        font-size:25px;
-    }
-
-    .card{
-        padding:17px;
-    }
-
-    .stats{
-        grid-template-columns:repeat(2,1fr);
-    }
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#080d1c;color:#fff}
+header{text-align:center;padding:22px 14px 12px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;color:#aeb8cf;font-size:14px}
+.container{width:94%;max-width:760px;margin:auto}
+.status{padding:13px;border-radius:14px;text-align:center;margin:14px 0;background:#3d1b20;color:#ffadb5}
+.status.ok{background:#064b30;color:#63e5a5}
+.card{background:#11182d;border-radius:20px;padding:18px;margin:15px 0;box-shadow:0 7px 22px #0005}
+h2{margin-top:0;font-size:21px}
+input,select,textarea{width:100%;padding:14px;border-radius:12px;border:2px solid #35415f;background:#0c1325;color:#fff;font-size:16px;margin:7px 0 12px}
+textarea{min-height:145px;resize:vertical;line-height:1.5}
+button{width:100%;padding:14px;border:0;border-radius:13px;margin-top:8px;background:#1878ed;color:#fff;font-size:15px;font-weight:bold}
+button.secondary{background:#29334d}
+button.green{background:#087b4b}
+button.orange{background:#9c5a08}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:15px 0}
+.menu button{margin:0;padding:13px 5px;font-size:13px}
+.section{display:none}.section.active{display:block}
+.message{padding:13px;border-radius:12px;background:#0c1325;margin-top:12px;line-height:1.55}
+.oktext{color:#5ee5a4}.badtext{color:#ff7f8a}.blue{color:#65a7ff}.small{font-size:12px;color:#9faac1}
+.game{background:#0d1428;border:1px solid #303a5c;border-radius:15px;padding:15px;margin-top:12px}
+.badge{display:inline-block;padding:6px 10px;border-radius:18px;font-weight:bold;margin-top:5px;background:#594800;color:#ffe36b}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.stat{background:#0d1428;border:1px solid #303a5c;border-radius:12px;padding:10px 4px;text-align:center}
+.stat strong{display:block;font-size:20px}
+hr{border:0;border-top:1px solid #2b3450;margin:17px 0}
+.hidden{display:none}
+.scene{background:#0c1325;border:1px solid #35415f;border-radius:14px;padding:14px;margin:12px 0}
+.scene h3{margin:0 0 9px;color:#65a7ff}
+footer{text-align:center;color:#68748c;padding:25px 10px 40px;font-size:12px}
+@media(max-width:480px){header h1{font-size:23px}.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
-
-
 <body>
-
 <header>
-
-<h1>🎯 Caçador IA V2.2</h1>
-
-<p>
-Análise e comparação de informações de jogos
-</p>
-
+<h1>🎯 Caçador IA V3</h1>
+<p>Caçador IA + Estúdio Comédia Sem Palavras</p>
 </header>
-
-
 <div class="container">
-
-
-<!-- STATUS FIREBASE -->
-
-<div id="firebaseStatus" class="status">
-
-☁️ Firebase: conectando...
-
-</div>
-
-
-<!-- MENU PRINCIPAL -->
-
+<div id="firebaseStatus" class="status">☁️ Firebase: configuração necessária</div>
 <div class="menu">
-
-<button onclick="mostrarAba('pesquisa')">
-🔎 Pesquisar
-</button>
-
-<button onclick="mostrarAba('palpites')">
-🔮 Palpites
-</button>
-
-<button onclick="mostrarAba('historico')">
-📋 Histórico
-</button>
-
+<button onclick="mostrarAba('pesquisa')">🔎 Pesquisar jogos</button>
+<button onclick="mostrarAba('palpites')">🔮 Palpites</button>
+<button onclick="mostrarAba('historico')">📋 Histórico</button>
+<button onclick="mostrarAba('comedia')">🎬 Estúdio de Comédia</button>
 </div>
-
-
-
-<!-- =====================================================
-     PESQUISA
-===================================================== -->
 
 <section id="pesquisa" class="section active">
-
 <div class="card">
-
 <h2>🔎 Pesquisar jogo</h2>
-
-<input
-id="gameInput"
-placeholder="Ex.: Áustria vs Israel"
->
-
-<button onclick="procurarJogo()">
-
-🔭 Procurar jogo
-
-</button>
-
+<input id="gameInput" placeholder="Ex.: Áustria vs Israel">
+<button onclick="procurarJogo()">🔭 Procurar jogo</button>
 <div id="searchMessage"></div>
-
 </div>
-
-
-
-<!-- JOGO ENCONTRADO -->
-
 <div id="gameCard" class="card hidden">
-
-<h2>
-⚽ Jogo encontrado
-</h2>
-
-<div id="gameInfo"></div>
-
-<hr>
-
-
-<h2>
-🧠 Leitura do Caçador
-</h2>
-
-<div id="analysis"></div>
-
-<hr>
-
-
-<h2>
-🔮 Guardar palpite
-</h2>
-
-
-<label>
-Tipo de palpite
-</label>
-
-
-<select
-id="predictionType"
-onchange="atualizarOpcoesPalpite()"
->
-
-<option value="1X2">
-Resultado — Casa/Empate/Fora
-</option>
-
-<option value="OVER15">
-Mais de 1.5 gols
-</option>
-
-<option value="OVER25">
-Mais de 2.5 gols
-</option>
-
-<option value="UNDER35">
-Menos de 3.5 gols
-</option>
-
-<option value="BTTS">
-Ambas marcam
-</option>
-
+<h2>⚽ Jogo encontrado</h2><div id="gameInfo"></div><hr>
+<h2>🧠 Leitura do Caçador</h2><div id="analysis"></div><hr>
+<h2>🔮 Guardar palpite</h2>
+<label>Tipo de palpite</label>
+<select id="predictionType" onchange="atualizarOpcoesPalpite()">
+<option value="1X2">Resultado — Casa/Empate/Fora</option>
+<option value="OVER15">Mais de 1.5 gols</option><option value="OVER25">Mais de 2.5 gols</option>
+<option value="UNDER35">Menos de 3.5 gols</option><option value="BTTS">Ambas marcam</option>
 </select>
-
-
-<label>
-Palpite
-</label>
-
-
-<select id="predictionValue">
-
-</select>
-
-
-<button
-class="green"
-onclick="guardarPalpite()"
->
-
-💾 Guardar palpite
-
-</button>
-
-
-<div id="saveMessage"></div>
-
+<label>Palpite</label><select id="predictionValue"></select>
+<button class="green" onclick="guardarPalpite()">💾 Guardar palpite</button><div id="saveMessage"></div>
 </div>
-
 </section>
 
+<section id="palpites" class="section"><div class="card">
+<h2>🔮 Meus palpites</h2><button class="secondary" onclick="carregarPalpites()">🔄 Atualizar palpites</button>
+<div id="predictionsList">Os palpites guardados aparecerão aqui quando o Firebase estiver configurado.</div>
+</div></section>
 
+<section id="historico" class="section"><div class="card">
+<h2>📋 Histórico</h2>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong>Total</div><div class="stat"><strong id="acertos">0</strong>Acertos</div>
+<div class="stat"><strong id="erros">0</strong>Erros</div><div class="stat"><strong id="pendentes">0</strong>Pendentes</div>
+</div>
+<button class="secondary" onclick="carregarHistorico()">🔄 Atualizar histórico</button>
+<button class="orange" onclick="verificarResultados()">⚽ Verificar resultados</button>
+<div id="historyMessage"></div><div id="historyList"></div>
+</div></section>
 
-<!-- =====================================================
-     PALPITES
-===================================================== -->
-
-<section id="palpites" class="section">
-
+<section id="comedia" class="section">
 <div class="card">
+<h2>🎬 Estúdio Comédia Sem Palavras</h2>
+<p>Escreve a história. O estúdio divide-a em cenas de comédia visual com o mesmo protagonista.</p>
+<label>Nome do personagem</label><input id="character" value="Vaz — o Malandro da Munhava">
+<label>Descrição fixa do personagem</label>
+<textarea id="characterLook">Personagem masculino moçambicano de animação 3D, um pouco gordo, cabelo ligeiramente cheio, rosto expressivo, roupa casual simples. Manter exatamente o mesmo rosto, corpo, cabelo e roupa em todas as cenas.</textarea>
+<label>A tua história</label>
+<textarea id="story" placeholder="Ex.: Vaz vai comprar comida, tenta impressionar a vendedora e acaba por derrubar a bebida..."></textarea>
+<label>Formato do vídeo</label>
+<select id="videoFormat"><option value="9:16">Vertical 9:16 — TikTok, Reels e Shorts</option><option value="16:9">Horizontal 16:9</option></select>
+<button class="green" onclick="criarCenas()">✨ Criar cenas automaticamente</button>
+<div id="comedyResult"></div>
+</div>
+</section>
+</div>
+<footer>Caçador IA V3 · Comédia Sem Palavras<br>Estúdio de cenas — geração de vídeo automático requer ligação a um serviço externo.</footer>
 
-<h2>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,getDocs,doc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+/* IMPORTANTE: substituir pelos dados WEB reais do projeto Firebase cacador-ia.
+   Não publicar chaves secretas de serviços de geração de vídeo neste ficheiro. */
+const firebaseConfig={
+  apiKey:"COLOQUE_AQUI_O_API_KEY",
+  authDomain:"COLOQUE_AQUI_O_AUTH_DOMAIN",
+  projectId:"COLOQUE_AQUI_O_PROJECT_ID",
+  storageBucket:"COLOQUE_AQUI_O_STORAGE_BUCKET",
+  messagingSenderId:"COLOQUE_AQUI_O_MESSAGING_SENDER_ID",
+  appId:"COLOQUE_AQUI_O_APP_ID"
+};
+let db=null,jogoAtual=null;
+const API="https://www.thesportsdb.com/api/v1/json/123";
+const firebasePronto=Object.values(firebaseConfig).every(v=>v&&!v.startsWith("COLOQUE_AQUI"));
+if(firebasePronto){
+ try{const app=initializeApp(firebaseConfig);db=getFirestore(app);await signInAnonymously(getAuth(app));
+ document.getElementById("firebaseStatus").textContent="☁️ Firebase conectado";document.getElementById("firebaseStatus").classList.add("ok");
+ }catch(e){console.error(e);document.getElementById("firebaseStatus").textContent="❌ Firebase: erro de ligação";}
+}else{document.getElementById("firebaseStatus").textContent="⚠️ Firebase: falta colocar a configuração Web verdadeira";}
+window.mostrarAba=function(nome){document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));document.getElementById(nome).classList.add("active");if(nome==="palpites")carregarPalpites();if(nome==="historico")carregarHistorico();window.scrollTo({top:0,behavior:"smooth"});};
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
+function norm(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();}
+window.procurarJogo=async function(){
+ const termo=document.getElementById("gameInput").value.trim(),msg=document.getElementById("searchMessage");
+ if(!termo){msg.innerHTML='<div class="message badtext">Digite o nome do jogo.</div>';return;}
+ msg.innerHTML='<div class="message">🔎 A procurar...</div>';document.getElementById("gameCard").classList.add("hidden");
+ try{let q=termo.replace(/\s+vs\s+/ig,"_vs_").replace(/\s+v\s+/ig,"_vs_").replace(/\s+/g,"_");
+ let r=await fetch(`${API}/searchevents.php?e=${encodeURIComponent(q)}`),d=await r.json(),events=d.events||[];
+ if(!events.length){q=termo.replace(/\s+vs\s+/ig," ").replace(/\s+v\s+/ig," ").replace(/\s+/g,"_");r=await fetch(`${API}/searchevents.php?e=${encodeURIComponent(q)}`);d=await r.json();events=d.events||[];}
+ if(!events.length){msg.innerHTML='<div class="message badtext">Jogo não encontrado. Tenta os nomes das equipas.</div>';return;}
+ const n=norm(termo).replace(/\s+vs\s+/g," ");events.sort((a,b)=>(norm(a.strEvent).includes(n)?0:1)-(norm(b.strEvent).includes(n)?0:1));jogoAtual=events[0];mostrarJogo(jogoAtual);msg.innerHTML='<div class="message oktext">✅ Jogo encontrado.</div>';
+ }catch(e){console.error(e);msg.innerHTML='<div class="message badtext">Erro de pesquisa. Verifica a internet.</div>';}
+};
+function mostrarJogo(j){document.getElementById("gameInfo").innerHTML=`<p><b>Confronto:</b> ${esc(j.strHomeTeam)} vs ${esc(j.strAwayTeam)}</p><p><b>Competição:</b> ${esc(j.strLeague||"Não informada")}</p><p><b>Data:</b> ${esc(j.strTimestamp||j.dateEvent||"Não informada")}</p><p><b>Estado:</b> ${esc(j.strStatus||"NS")}</p>`;
+ document.getElementById("analysis").innerHTML=`<div class="message">🧠 Estado atual: <b>${esc(j.strStatus||"NS")}</b><br>Competição: <b>${esc(j.strLeague||"Não informada")}</b><br><span class="small">Esta leitura apresenta dados encontrados; não prevê nem garante resultados.</span></div>`;
+ atualizarOpcoesPalpite();document.getElementById("gameCard").classList.remove("hidden");}
+window.atualizarOpcoesPalpite=function(){if(!jogoAtual)return;const t=document.getElementById("predictionType").value,s=document.getElementById("predictionValue");
+ if(t==="1X2")s.innerHTML=`<option value="CASA">Vitória — ${esc(jogoAtual.strHomeTeam)}</option><option value="EMPATE">Empate</option><option value="FORA">Vitória — ${esc(jogoAtual.strAwayTeam)}</option>`;
+ else if(t==="BTTS")s.innerHTML='<option value="SIM">Ambas marcam — SIM</option><option value="NAO">Ambas marcam — NÃO</option>';
+ else s.innerHTML=`<option value="SIM">${t==="OVER15"?"Mais de 1.5 gols":t==="OVER25"?"Mais de 2.5 gols":"Menos de 3.5 gols"}</option>`;};
+function textoPalpite(){const t=document.getElementById("predictionType").value,v=document.getElementById("predictionValue").value;if(t==="1X2")return v==="CASA"?`Vitória — ${jogoAtual.strHomeTeam}`:v==="FORA"?`Vitória — ${jogoAtual.strAwayTeam}`:"Empate";if(t==="OVER15")return"Mais de 1.5 gols";if(t==="OVER25")return"Mais de 2.5 gols";if(t==="UNDER35")return"Menos de 3.5 gols";return v==="SIM"?"Ambas marcam — SIM":"Ambas marcam — NÃO";}
+window.guardarPalpite=async function(){const m=document.getElementById("saveMessage");if(!db){m.innerHTML='<div class="message badtext">Firebase ainda não está configurado.</div>';return;}if(!jogoAtual){m.innerHTML='<div class="message badtext">Primeiro pesquisa um jogo.</div>';return;}
+ try{const tipo=document.getElementById("predictionType").value,valor=document.getElementById("predictionValue").value;
+ const ref=await addDoc(collection(db,"historico"),{idEvent:String(jogoAtual.idEvent||""),confronto:jogoAtual.strEvent||`${jogoAtual.strHomeTeam} vs ${jogoAtual.strAwayTeam}`,casa:jogoAtual.strHomeTeam||"",fora:jogoAtual.strAwayTeam||"",competicao:jogoAtual.strLeague||"",dataJogo:jogoAtual.strTimestamp||jogoAtual.dateEvent||"",local:jogoAtual.strVenue||"",tipoPalpite:tipo,valorPalpite:valor,palpite:textoPalpite(),status:"pendente",resultadoReal:"",placarCasa:null,placarFora:null,criadoEm:serverTimestamp()});
+ m.innerHTML=`<div class="message oktext">✅ Palpite guardado. ID: ${esc(ref.id)}</div>`;}catch(e){m.innerHTML=`<div class="message badtext">Erro ao guardar: ${esc(e.message)}</div>`;}};
+async function lerHistorico(){if(!db)throw new Error("Firebase não configurado.");const snap=await getDocs(collection(db,"historico")),a=[];snap.forEach(x=>a.push({id:x.id,...x.data()}));a.sort((x,y)=>(y.criadoEm?.seconds||0)-(x.criadoEm?.seconds||0));return a;}
+function cardPalpite(p){const c=p.status==="ACERTO"?"oktext":p.status==="ERRO"?"badtext":"yellow";return `<div class="game"><b>⚽ ${esc(p.confronto||"Jogo")}</b><p>Palpite: ${esc(p.palpite||"—")}</p><p>Resultado: ${esc(p.resultadoReal||"Ainda não disponível")}</p><span class="badge ${c}">${esc(p.status||"PENDENTE")}</span></div>`;}
+window.carregarPalpites=async function(){const a=document.getElementById("predictionsList");a.innerHTML="A carregar...";try{const x=await lerHistorico();a.innerHTML=x.length?x.map(cardPalpite).join(""):"Ainda não há palpites.";}catch(e){a.textContent=e.message;}};
+window.carregarHistorico=async function(){const l=document.getElementById("historyList");l.innerHTML="A carregar...";try{const a=await lerHistorico();document.getElementById("total").textContent=a.length;document.getElementById("acertos").textContent=a.filter(x=>x.status==="ACERTO").length;document.getElementById("erros").textContent=a.filter(x=>x.status==="ERRO").length;document.getElementById("pendentes").textContent=a.filter(x=>!x.status||x.status==="pendente").length;l.innerHTML=a.length?a.map(cardPalpite).join(""):"Histórico vazio.";}catch(e){l.textContent=e.message;}};
+function calcularStatus(t,v,c,f){const total=c+f;if(t==="1X2")return(v==="CASA"&&c>f)||(v==="EMPATE"&&c===f)||(v==="FORA"&&f>c)?"ACERTO":"ERRO";if(t==="OVER15")return total>1.5?"ACERTO":"ERRO";if(t==="OVER25")return total>2.5?"ACERTO":"ERRO";if(t==="UNDER35")return total<3.5?"ACERTO":"ERRO";const both=c>0&&f>0;return((v==="SIM"&&both)||(v==="NAO"&&!both))?"ACERTO":"ERRO";}
+window.verificarResultados=async function(){const m=document.getElementById("historyMessage");try{if(!db)throw new Error("Firebase não configurado.");m.textContent="A verificar resultados...";const a=await lerHistorico();let count=0;for(const p of a){if(["ACERTO","ERRO"].includes(p.status)||!p.idEvent)continue;const r=await fetch(`${API}/lookupevent.php?id=${encodeURIComponent(p.idEvent)}`),d=await r.json(),ev=d.events?.[0];if(!ev||ev.intHomeScore==null||ev.intAwayScore==null)continue;const c=Number(ev.intHomeScore),f=Number(ev.intAwayScore),status=calcularStatus(p.tipoPalpite,p.valorPalpite,c,f);await updateDoc(doc(db,"historico",p.id),{resultadoReal:`${c} - ${f}`,placarCasa:c,placarFora:f,status,verificadoEm:serverTimestamp()});count++;}m.innerHTML=`<div class="message oktext">${count} resultado(s) atualizado(s).</div>`;await carregarHistorico();}catch(e){m.innerHTML=`<div class="message badtext">${esc(e.message)}</div>`;}};
+window.criarCenas=function(){
+ const raw=document.getElementById("story").value.trim(),name=document.getElementById("character").value.trim(),look=document.getElementById("characterLook").value.trim(),format=document.getElementById("videoFormat").value,out=document.getElementById("comedyResult");
+ if(!raw){out.innerHTML='<div class="message badtext">Escreve primeiro uma história.</div>';return;}
+ const sentences=raw.match(/[^.!?]+[.!?]?/g)||[raw],chunks=[];let current="";
+ sentences.map(s=>s.trim()).filter(Boolean).forEach(s=>{if((current+" "+s).trim().length>180&&current){chunks.push(current);current=s;}else current=(current+" "+s).trim();});if(current)chunks.push(current);
+ const beats=chunks.length>1?chunks:[raw];
+ const scenes=beats.map((b,i)=>({title:`Cena ${i+1}`,action:b,visual:`Plano vertical ${format}. ${name} participa nesta ação: ${b} Mostrar expressões faciais fortes, gestos claros e comédia física. Sem diálogo, sem legendas e sem mudar o desenho do personagem.`,prompt:`Animação 3D de comédia visual, ${look} Personagem: ${name}. Cena ${i+1}: ${b} Movimento natural, expressões exageradas, continuidade visual rigorosa, sem palavras faladas, formato ${format}.`}));
+ out.innerHTML=`<div class="message oktext">✅ ${scenes.length} cena(s) preparadas. Esta é uma divisão inicial automática; podes editar os textos antes de gerar o vídeo.</div>`+scenes.map((s,i)=>`<div class="scene"><h3>${s.title}</h3><p><b>Ação:</b> ${esc(s.action)}</p><p><b>Descrição visual:</b> ${esc(s.visual)}</p><p><b>Prompt para gerar a cena:</b><br>${esc(s.prompt)}</p><button class="secondary" onclick="copiarCena(${i})">📋 Copiar prompt desta cena</button></div>`).join("")+`<button class="green" onclick="copiarTodosPrompts()">📋 Copiar todos os prompts</button><p class="small">Nota: este estúdio prepara roteiro e prompts. Ainda não cria ficheiros de vídeo; para isso é necessária uma API de vídeo ligada com segurança a um servidor.</p>`;
+ window.__cenasGeradas=scenes;
+};
+window.copiarCena=function(i){const s=window.__cenasGeradas?.[i];if(s)navigator.clipboard?.writeText(s.prompt).then(()=>alert("Prompt copiado." )).catch(()=>alert(s.prompt));};
+window.copiarTodosPrompts=function(){const t=(window.__cenasGeradas||[]).map(s=>s.title+"\n"+s.prompt).join("\n\n");navigator.clipboard?.writeText(t).then(()=>alert("Prompts copiados.")).catch(()=>alert(t));};
+document.getElementById("gameInput").addEventListener("keydown",e=>{if(e.key==="Enter")procurarJogo();});
+</script>
+</body>
+</html>
